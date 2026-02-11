@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Settings - AuraPulse</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --neon-pink: #ff006e;
+            --neon-cyan: #00f5ff;
+            --neon-green: #00ff88;
+            --neon-purple: #b537f2;
+            --bg-primary: #0a0e27;
+            --bg-secondary: #1a1f3a;
+            --bg-tertiary: #2a2f4a;
+            --text-primary: #e0e0e0;
+            --text-secondary: #a0a0a0;
+        }
+
+        html, body {
+            font-family: 'Space Mono', monospace;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            letter-spacing: 0.02em;
+        }
+
+        h1, h2, h3 {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .header {
+            margin-bottom: 3rem;
+            padding-bottom: 2rem;
+            border-bottom: 2px solid var(--neon-cyan);
+        }
+
+        .header h1 {
+            color: var(--neon-cyan);
+            text-shadow: 0 0 10px var(--neon-cyan);
+            margin-bottom: 0.5rem;
+        }
+
+        .header p {
+            color: var(--text-secondary);
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            border-bottom: 2px solid var(--bg-tertiary);
+            overflow-x: auto;
+        }
+
+        .tab {
+            padding: 1rem 1.5rem;
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-family: 'Space Mono', monospace;
+            text-transform: uppercase;
+            font-weight: bold;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .tab:hover {
+            color: var(--neon-cyan);
+        }
+
+        .tab.active {
+            color: var(--neon-cyan);
+            border-bottom-color: var(--neon-cyan);
+            box-shadow: 0 0 10px var(--neon-cyan);
+        }
+
+        /* Tab Content */
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Form Sections */
+        .form-section {
+            background: rgba(26, 31, 58, 0.8);
+            border: 2px solid var(--neon-cyan);
+            border-radius: 8px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 0 20px rgba(0, 245, 255, 0.1);
+        }
+
+        .form-section h3 {
+            color: var(--neon-green);
+            margin-bottom: 1.5rem;
+            font-size: 1.3rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--text-primary);
+            font-weight: bold;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            letter-spacing: 0.05em;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 0.75rem;
+            background: var(--bg-secondary);
+            border: 2px solid var(--bg-tertiary);
+            color: var(--text-primary);
+            border-radius: 4px;
+            font-family: 'Space Mono', monospace;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--neon-cyan);
+            box-shadow: 0 0 10px rgba(0, 245, 255, 0.3);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: auto;
+            cursor: pointer;
+        }
+
+        .checkbox-group label {
+            margin: 0;
+            cursor: pointer;
+            text-transform: none;
+            font-size: 1rem;
+        }
+
+        /* Buttons */
+        .button-group {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .btn {
+            padding: 0.75rem 2rem;
+            border: 2px solid var(--neon-cyan);
+            border-radius: 4px;
+            font-family: 'Space Mono', monospace;
+            font-weight: bold;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--neon-cyan), var(--neon-green));
+            color: var(--bg-primary);
+            box-shadow: 0 0 10px var(--neon-cyan);
+        }
+
+        .btn-primary:hover {
+            box-shadow: 0 0 20px var(--neon-cyan);
+            transform: scale(1.02);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--neon-cyan);
+            box-shadow: 0 0 10px var(--neon-cyan);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(0, 245, 255, 0.1);
+        }
+
+        .btn-danger {
+            background: transparent;
+            color: var(--neon-pink);
+            border-color: var(--neon-pink);
+            box-shadow: 0 0 10px var(--neon-pink);
+        }
+
+        .btn-danger:hover {
+            background: rgba(255, 0, 110, 0.1);
+        }
+
+        /* Subscription Cards */
+        .subscription-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .subscription-card {
+            background: rgba(26, 31, 58, 0.8);
+            border: 2px solid var(--neon-cyan);
+            border-radius: 8px;
+            padding: 2rem;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .subscription-card.current {
+            border-color: var(--neon-pink);
+            box-shadow: 0 0 30px var(--neon-pink);
+        }
+
+        .subscription-card h3 {
+            color: var(--neon-green);
+            margin-bottom: 1rem;
+        }
+
+        .subscription-price {
+            font-size: 2rem;
+            color: var(--neon-cyan);
+            font-family: 'JetBrains Mono', monospace;
+            margin-bottom: 1rem;
+        }
+
+        .subscription-features {
+            list-style: none;
+            margin-bottom: 1.5rem;
+            text-align: left;
+        }
+
+        .subscription-features li {
+            padding: 0.5rem 0;
+            color: var(--text-secondary);
+            border-bottom: 1px solid rgba(0, 245, 255, 0.1);
+        }
+
+        .subscription-features li:before {
+            content: '✓ ';
+            color: var(--neon-green);
+            font-weight: bold;
+            margin-right: 0.5rem;
+        }
+
+        .subscription-card button {
+            width: 100%;
+        }
+
+        /* Alert Profiles */
+        .alert-profile {
+            background: rgba(10, 14, 39, 0.6);
+            border-left: 4px solid var(--neon-cyan);
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            border-radius: 4px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .alert-profile-info h4 {
+            color: var(--neon-cyan);
+            margin-bottom: 0.5rem;
+        }
+
+        .alert-profile-info p {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .alert-profile-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn-small {
+            padding: 0.5rem 1rem;
+            font-size: 0.8rem;
+        }
+
+        /* Success Message */
+        .success-message {
+            background: rgba(0, 255, 136, 0.1);
+            border: 2px solid var(--neon-green);
+            color: var(--neon-green);
+            padding: 1rem;
+            border-radius: 4px;
+            margin-bottom: 1rem;
+            display: none;
+        }
+
+        .success-message.show {
+            display: block;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+
+            .tabs {
+                flex-wrap: wrap;
+            }
+
+            .subscription-cards {
+                grid-template-columns: 1fr;
+            }
+
+            .alert-profile {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+            }
+        }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Space+Mono:wght@400;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Settings</h1>
+            <p>Manage your account, alerts, and subscription</p>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('profile')">Profile</button>
+            <button class="tab" onclick="switchTab('alerts')">Alert Profiles</button>
+            <button class="tab" onclick="switchTab('notifications')">Notifications</button>
+            <button class="tab" onclick="switchTab('subscription')">Subscription</button>
+            <button class="tab" onclick="switchTab('api')">API Keys</button>
+        </div>
+
+        <!-- Profile Tab -->
+        <div id="profile" class="tab-content active">
+            <div class="success-message" id="profileSuccess">✓ Profile updated successfully</div>
+            
+            <div class="form-section">
+                <h3>Account Information</h3>
+                <div class="form-group">
+                    <label>Email Address</label>
+                    <input type="email" value="trader@example.com" readonly>
+                </div>
+                <div class="form-group">
+                    <label>Display Name</label>
+                    <input type="text" value="Alpha Trader" placeholder="Your display name">
+                </div>
+                <div class="form-group">
+                    <label>Bio</label>
+                    <textarea placeholder="Tell us about yourself...">Serious meme coin trader | 5+ years experience</textarea>
+                </div>
+                <div class="button-group">
+                    <button class="btn btn-primary" onclick="showSuccess('profileSuccess')">Save Changes</button>
+                    <button class="btn btn-secondary">Cancel</button>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h3>Security</h3>
+                <div class="form-group">
+                    <label>Current Password</label>
+                    <input type="password" placeholder="Enter current password">
+                </div>
+                <div class="form-group">
+                    <label>New Password</label>
+                    <input type="password" placeholder="Enter new password">
+                </div>
+                <div class="form-group">
+                    <label>Confirm Password</label>
+                    <input type="password" placeholder="Confirm new password">
+                </div>
+                <div class="button-group">
+                    <button class="btn btn-primary">Update Password</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Alert Profiles Tab -->
+        <div id="alerts" class="tab-content">
+            <div class="form-section">
+                <h3>Your Alert Profiles</h3>
+                
+                <div class="alert-profile">
+                    <div class="alert-profile-info">
+                        <h4>Aggressive Pumps</h4>
+                        <p>Liquidity +500% | Volume 10x | 5min window</p>
+                    </div>
+                    <div class="alert-profile-actions">
+                        <button class="btn btn-small btn-secondary">Edit</button>
+                        <button class="btn btn-small btn-danger">Delete</button>
+                    </div>
+                </div>
+
+                <div class="alert-profile">
+                    <div class="alert-profile-info">
+                        <h4>Conservative Signals</h4>
+                        <p>Liquidity +100% | Volume 5x | 15min window</p>
+                    </div>
+                    <div class="alert-profile-actions">
+                        <button class="btn btn-small btn-secondary">Edit</button>
+                        <button class="btn btn-small btn-danger">Delete</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h3>Create New Alert Profile</h3>
+                <div class="form-group">
+                    <label>Profile Name</label>
+                    <input type="text" placeholder="e.g., Mid-Cap Gainers">
+                </div>
+                <div class="form-group">
+                    <label>Liquidity Increase (%)</label>
+                    <input type="number" value="500" min="0">
+                </div>
+                <div class="form-group">
+                    <label>Volume Multiplier</label>
+                    <input type="number" value="10" min="1" step="0.1">
+                </div>
+                <div class="form-group">
+                    <label>Time Window (minutes)</label>
+                    <select>
+                        <option>1 minute</option>
+                        <option selected>5 minutes</option>
+                        <option>15 minutes</option>
+                        <option>30 minutes</option>
+                        <option>1 hour</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Minimum Market Cap</label>
+                    <input type="number" placeholder="0" min="0">
+                </div>
+                <div class="checkbox-group">
+                    <input type="checkbox" id="excludeHoneypots" checked>
+                    <label for="excludeHoneypots">Exclude honeypots</label>
+                </div>
+                <div class="button-group">
+                    <button class="btn btn-primary">Create Profile</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Notifications Tab -->
+        <div id="notifications" class="tab-content">
+            <div class="form-section">
+                <h3>Notification Channels</h3>
+                
+                <div class="checkbox-group">
+                    <input type="checkbox" id="inApp" checked>
+                    <label for="inApp">In-App Notifications</label>
+                </div>
+
+                <div class="checkbox-group">
+                    <input type="checkbox" id="email" checked>
+                    <label for="email">Email Alerts</label>
+                </div>
+
+                <div class="checkbox-group">
+                    <input type="checkbox" id="browser">
+                    <label for="browser">Browser Push Notifications</label>
+                </div>
+
+                <div class="checkbox-group">
+                    <input type="checkbox" id="telegram">
+                    <label for="telegram">Telegram Bot</label>
+                </div>
+
+                <div class="checkbox-group">
+                    <input type="checkbox" id="discord">
+                    <label for="discord">Discord Webhook</label>
+                </div>
+
+                <div class="checkbox-group">
+                    <input type="checkbox" id="sms">
+                    <label for="sms">SMS Alerts (Premium)</label>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h3>Telegram Configuration</h3>
+                <div class="form-group">
+                    <label>Telegram User ID</label>
+                    <input type="text" placeholder="Your Telegram user ID">
+                </div>
+                <div class="form-group">
+                    <label>Bot Token</label>
+                    <input type="password" placeholder="Your bot token">
+                </div>
+                <div class="button-group">
+                    <button class="btn btn-primary">Connect Telegram</button>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h3>Discord Configuration</h3>
+                <div class="form-group">
+                    <label>Webhook URL</label>
+                    <input type="text" placeholder="https://discord.com/api/webhooks/...">
+                </div>
+                <div class="button-group">
+                    <button class="btn btn-primary">Connect Discord</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Subscription Tab -->
+        <div id="subscription" class="tab-content">
+            <div class="form-section">
+                <h3>Current Plan</h3>
+                <div class="subscription-cards">
+                    <div class="subscription-card current">
+                        <h3>Standard</h3>
+                        <div class="subscription-price">$49<span style="font-size: 0.6em;">/month</span></div>
+                        <ul class="subscription-features">
+                            <li>Real-time alerts</li>
+                            <li>Email notifications</li>
+                            <li>Browser push alerts</li>
+                            <li>Advanced filtering</li>
+                            <li>Watchlist management</li>
+                        </ul>
+                        <p style="color: var(--neon-green); font-weight: bold;">Current Plan</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h3>Upgrade Options</h3>
+                <div class="subscription-cards">
+                    <div class="subscription-card">
+                        <h3>Premium</h3>
+                        <div class="subscription-price">$199<span style="font-size: 0.6em;">/month</span></div>
+                        <ul class="subscription-features">
+                            <li>All Standard features</li>
+                            <li>Telegram alerts</li>
+                            <li>Discord webhooks</li>
+                            <li>SMS alerts</li>
+                            <li>Smart money tracking</li>
+                            <li>Honeypot checker</li>
+                            <li>Full API access</li>
+                        </ul>
+                        <button class="btn btn-primary">Upgrade to Premium</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h3>Billing Information</h3>
+                <p style="margin-bottom: 1rem; color: var(--text-secondary);">
+                    <strong>Next Billing Date:</strong> March 11, 2026<br>
+                    <strong>Amount:</strong> $49.00<br>
+                    <strong>Payment Method:</strong> Visa ending in 4242
+                </p>
+                <div class="button-group">
+                    <button class="btn btn-secondary">Update Payment Method</button>
+                    <button class="btn btn-danger">Cancel Subscription</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- API Keys Tab -->
+        <div id="api" class="tab-content">
+            <div class="form-section">
+                <h3>API Keys</h3>
+                <p style="margin-bottom: 1.5rem; color: var(--text-secondary);">
+                    Use these keys to integrate AuraPulse data into your own applications.
+                </p>
+                
+                <div class="alert-profile">
+                    <div class="alert-profile-info">
+                        <h4>Production Key</h4>
+                        <p style="font-family: 'JetBrains Mono', monospace; word-break: break-all;">
+                            ap_live_abc123def456ghi789jkl012mno345pqr
+                        </p>
+                    </div>
+                    <div class="alert-profile-actions">
+                        <button class="btn btn-small btn-secondary">Copy</button>
+                        <button class="btn btn-small btn-danger">Revoke</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h3>Generate New API Key</h3>
+                <div class="form-group">
+                    <label>Key Name</label>
+                    <input type="text" placeholder="e.g., Trading Bot">
+                </div>
+                <div class="form-group">
+                    <label>Permissions</label>
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="readAlerts" checked>
+                        <label for="readAlerts">Read Alerts</label>
+                    </div>
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="readTokens" checked>
+                        <label for="readTokens">Read Tokens</label>
+                    </div>
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="createAlerts">
+                        <label for="createAlerts">Create Alerts</label>
+                    </div>
+                </div>
+                <div class="button-group">
+                    <button class="btn btn-primary">Generate Key</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function switchTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+
+            // Remove active class from all buttons
+            document.querySelectorAll('.tab').forEach(btn => {
+                btn.classList.remove('active');
+            });
+
+            // Show selected tab
+            document.getElementById(tabName).classList.add('active');
+
+            // Add active class to clicked button
+            event.target.classList.add('active');
+        }
+
+        function showSuccess(elementId) {
+            const element = document.getElementById(elementId);
+            element.classList.add('show');
+            setTimeout(() => {
+                element.classList.remove('show');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>

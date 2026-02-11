@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AuraPulse Dashboard - Real-Time Meme Coin Alerts</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --neon-pink: #ff006e;
+            --neon-cyan: #00f5ff;
+            --neon-green: #00ff88;
+            --neon-purple: #b537f2;
+            --neon-orange: #ff6b35;
+            --deep-black: #0a0e27;
+            --dark-blue: #1a1f3a;
+            --text-light: #e0e0e0;
+        }
+
+        body {
+            font-family: 'Space Mono', monospace;
+            background: linear-gradient(135deg, var(--deep-black) 0%, var(--dark-blue) 100%);
+            color: var(--text-light);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Navigation */
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            border-bottom: 2px solid var(--neon-cyan);
+            margin-bottom: 30px;
+            background: rgba(26, 31, 58, 0.8);
+            border-radius: 10px;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--neon-cyan);
+            text-shadow: 0 0 10px var(--neon-cyan);
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 15px;
+        }
+
+        button {
+            padding: 10px 20px;
+            background: linear-gradient(135deg, var(--neon-pink), var(--neon-purple));
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            font-family: 'Space Mono', monospace;
+            text-transform: uppercase;
+            transition: all 0.3s;
+            box-shadow: 0 0 15px rgba(255, 0, 110, 0.5);
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 25px rgba(255, 0, 110, 0.8);
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .stat-card {
+            background: rgba(26, 31, 58, 0.8);
+            padding: 20px;
+            border-radius: 10px;
+            border: 2px solid var(--neon-cyan);
+            box-shadow: 0 0 20px rgba(0, 245, 255, 0.2);
+        }
+
+        .stat-card h3 {
+            color: var(--neon-cyan);
+            margin-bottom: 10px;
+            text-shadow: 0 0 10px var(--neon-cyan);
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: bold;
+            color: var(--neon-pink);
+            text-shadow: 0 0 10px var(--neon-pink);
+        }
+
+        /* Coins Table */
+        .coins-section {
+            background: rgba(26, 31, 58, 0.8);
+            padding: 20px;
+            border-radius: 10px;
+            border: 2px solid var(--neon-cyan);
+            margin-bottom: 40px;
+            overflow-x: auto;
+        }
+
+        .coins-section h2 {
+            color: var(--neon-cyan);
+            margin-bottom: 20px;
+            text-shadow: 0 0 10px var(--neon-cyan);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: rgba(255, 0, 110, 0.1);
+            color: var(--neon-pink);
+            padding: 15px;
+            text-align: left;
+            border-bottom: 2px solid var(--neon-pink);
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid rgba(0, 245, 255, 0.1);
+        }
+
+        tr:hover {
+            background: rgba(0, 245, 255, 0.05);
+        }
+
+        .coin-name {
+            color: var(--neon-cyan);
+            font-weight: bold;
+        }
+
+        .price-up {
+            color: var(--neon-green);
+        }
+
+        .price-down {
+            color: var(--neon-orange);
+        }
+
+        .spike-score {
+            background: rgba(181, 55, 242, 0.2);
+            padding: 5px 10px;
+            border-radius: 5px;
+            color: var(--neon-purple);
+            font-weight: bold;
+        }
+
+        /* Alerts Section */
+        .alerts-section {
+            background: rgba(26, 31, 58, 0.8);
+            padding: 20px;
+            border-radius: 10px;
+            border: 2px solid var(--neon-pink);
+            margin-bottom: 40px;
+        }
+
+        .alerts-section h2 {
+            color: var(--neon-pink);
+            margin-bottom: 20px;
+            text-shadow: 0 0 10px var(--neon-pink);
+        }
+
+        .alert-form {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .alert-form input,
+        .alert-form select {
+            padding: 10px;
+            background: rgba(0, 245, 255, 0.1);
+            border: 2px solid var(--neon-cyan);
+            color: var(--text-light);
+            border-radius: 5px;
+            font-family: 'Space Mono', monospace;
+        }
+
+        .alert-list {
+            display: grid;
+            gap: 10px;
+        }
+
+        .alert-item {
+            background: rgba(255, 0, 110, 0.1);
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid var(--neon-pink);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .alert-item.volume {
+            border-left-color: var(--neon-green);
+        }
+
+        .alert-item.liquidity {
+            border-left-color: var(--neon-cyan);
+        }
+
+        /* Loading */
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: var(--neon-cyan);
+        }
+
+        .spinner {
+            border: 4px solid rgba(0, 245, 255, 0.2);
+            border-top: 4px solid var(--neon-cyan);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error {
+            background: rgba(255, 107, 53, 0.2);
+            border: 2px solid var(--neon-orange);
+            color: var(--neon-orange);
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            table {
+                font-size: 12px;
+            }
+
+            th, td {
+                padding: 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav>
+        <div class="logo">⚡ AuraPulse Dashboard</div>
+        <div class="nav-buttons">
+            <button id="logoutBtn" onclick="logout()">Logout</button>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- Error Messages -->
+        <div id="errorMessage" class="error" style="display: none;"></div>
+
+        <!-- Stats -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h3>Active Alerts</h3>
+                <div class="stat-value" id="activeAlertsCount">0</div>
+            </div>
+            <div class="stat-card">
+                <h3>Tracked Coins</h3>
+                <div class="stat-value" id="trackedCoinsCount">0</div>
+            </div>
+            <div class="stat-card">
+                <h3>Spike Opportunities</h3>
+                <div class="stat-value" id="spikeOpportunitiesCount">0</div>
+            </div>
+            <div class="stat-card">
+                <h3>Watchlist Items</h3>
+                <div class="stat-value" id="watchlistCount">0</div>
+            </div>
+        </div>
+
+        <!-- Coins Table -->
+        <div class="coins-section">
+            <h2>🚀 Top Meme Coins (Real-Time)</h2>
+            <div id="coinsLoading" class="loading">
+                <div class="spinner"></div>
+                Loading coins...
+            </div>
+            <table id="coinsTable" style="display: none;">
+                <thead>
+                    <tr>
+                        <th>Coin Name</th>
+                        <th>Price</th>
+                        <th>24h Change</th>
+                        <th>Volume</th>
+                        <th>Market Cap</th>
+                        <th>Spike Score</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="coinsList"></tbody>
+            </table>
+        </div>
+
+        <!-- Alerts Section -->
+        <div class="alerts-section">
+            <h2>🔔 Your Alerts</h2>
+            <div class="alert-form">
+                <input type="text" id="alertCoinId" placeholder="Coin ID" required>
+                <select id="alertTrigger">
+                    <option value="volume">Volume Spike</option>
+                    <option value="liquidity">Liquidity Spike</option>
+                    <option value="price">Price Change</option>
+                </select>
+                <input type="number" id="alertValue" placeholder="Trigger Value" required>
+                <button onclick="createAlert()">Create Alert</button>
+            </div>
+            <div class="alert-list" id="alertsList">
+                <p style="color: var(--neon-cyan);">No alerts yet. Create one to get started!</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:3000/api';
+        let token = localStorage.getItem('token');
+
+        // Check authentication
+        if (!token) {
+            window.location.href = 'index.html';
+        }
+
+        // Initialize
+        fetchCoins();
+        fetchAlerts();
+        fetchWatchlist();
+
+        // Refresh coins every 10 seconds
+        setInterval(fetchCoins, 10000);
+
+        // Fetch Coins
+        async function fetchCoins() {
+            try {
+                const response = await fetch(`${API_URL}/coins`);
+                const data = await response.json();
+                displayCoins(data.coins);
+            } catch (error) {
+                showError('Error fetching coins: ' + error.message);
+            }
+        }
+
+        function displayCoins(coins) {
+            const tbody = document.getElementById('coinsList');
+            const table = document.getElementById('coinsTable');
+            const loading = document.getElementById('coinsLoading');
+
+            tbody.innerHTML = coins.map(coin => `
+                <tr>
+                    <td class="coin-name">${coin.name} (${coin.symbol})</td>
+                    <td>$${coin.price.toFixed(8)}</td>
+                    <td class="${coin.change24h > 0 ? 'price-up' : 'price-down'}">
+                        ${coin.change24h > 0 ? '+' : ''}${coin.change24h.toFixed(2)}%
+                    </td>
+                    <td>$${(coin.volume24h / 1000).toFixed(1)}K</td>
+                    <td>$${(coin.marketCap / 1000000).toFixed(2)}M</td>
+                    <td><span class="spike-score">${coin.spikeAnalysis.score}/100</span></td>
+                    <td>
+                        <button onclick="addToWatchlist('${coin.id}')" style="padding: 5px 10px; font-size: 12px;">⭐ Watch</button>
+                    </td>
+                </tr>
+            `).join('');
+
+            loading.style.display = 'none';
+            table.style.display = 'table';
+            document.getElementById('trackedCoinsCount').textContent = coins.length;
+            document.getElementById('spikeOpportunitiesCount').textContent = coins.filter(c => c.spikeAnalysis.score > 70).length;
+        }
+
+        // Create Alert
+        async function createAlert() {
+            const coinId = document.getElementById('alertCoinId').value;
+            const triggerType = document.getElementById('alertTrigger').value;
+            const triggerValue = document.getElementById('alertValue').value;
+
+            if (!coinId || !triggerValue) {
+                showError('Please fill all fields');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_URL}/alerts`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ coinId, triggerType, triggerValue })
+                });
+
+                if (response.ok) {
+                    document.getElementById('alertCoinId').value = '';
+                    document.getElementById('alertValue').value = '';
+                    fetchAlerts();
+                } else {
+                    showError('Failed to create alert');
+                }
+            } catch (error) {
+                showError('Error: ' + error.message);
+            }
+        }
+
+        // Fetch Alerts
+        async function fetchAlerts() {
+            try {
+                const response = await fetch(`${API_URL}/alerts`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                const data = await response.json();
+                displayAlerts(data.alerts);
+            } catch (error) {
+                console.error('Error fetching alerts:', error);
+            }
+        }
+
+        function displayAlerts(alerts) {
+            const alertsList = document.getElementById('alertsList');
+            if (alerts.length === 0) {
+                alertsList.innerHTML = '<p style="color: var(--neon-cyan);">No alerts yet. Create one to get started!</p>';
+                document.getElementById('activeAlertsCount').textContent = '0';
+                return;
+            }
+
+            alertsList.innerHTML = alerts.map(alert => `
+                <div class="alert-item ${alert.triggerType}">
+                    <div>
+                        <strong>${alert.coinId}</strong> - ${alert.triggerType.toUpperCase()} > ${alert.triggerValue}
+                    </div>
+                    <button onclick="deleteAlert('${alert.alertId}')" style="padding: 5px 10px; background: var(--neon-orange);">Delete</button>
+                </div>
+            `).join('');
+
+            document.getElementById('activeAlertsCount').textContent = alerts.length;
+        }
+
+        // Delete Alert
+        async function deleteAlert(alertId) {
+            try {
+                await fetch(`${API_URL}/alerts/${alertId}`, {
+                    method: 'DELETE',
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                fetchAlerts();
+            } catch (error) {
+                showError('Error deleting alert: ' + error.message);
+            }
+        }
+
+        // Watchlist
+        async function addToWatchlist(coinId) {
+            try {
+                await fetch(`${API_URL}/watchlist`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ coinId })
+                });
+                fetchWatchlist();
+            } catch (error) {
+                showError('Error: ' + error.message);
+            }
+        }
+
+        async function fetchWatchlist() {
+            try {
+                const response = await fetch(`${API_URL}/watchlist`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                const data = await response.json();
+                document.getElementById('watchlistCount').textContent = data.watchlist.length;
+            } catch (error) {
+                console.error('Error fetching watchlist:', error);
+            }
+        }
+
+        // Logout
+        function logout() {
+            localStorage.removeItem('token');
+            window.location.href = 'index.html';
+        }
+
+        // Error handling
+        function showError(message) {
+            const errorDiv = document.getElementById('errorMessage');
+            errorDiv.textContent = message;
+            errorDiv.style.display = 'block';
+            setTimeout(() => {
+                errorDiv.style.display = 'none';
+            }, 5000);
+        }
+    </script>
+</body>
+</html>

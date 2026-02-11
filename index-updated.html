@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AuraPulse - Real-Time Meme Coin Alerts</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --neon-pink: #ff006e;
+            --neon-cyan: #00f5ff;
+            --neon-green: #00ff88;
+            --neon-purple: #b537f2;
+            --neon-orange: #ff6b35;
+            --deep-black: #0a0e27;
+            --dark-blue: #1a1f3a;
+            --text-light: #e0e0e0;
+        }
+
+        body {
+            font-family: 'Space Mono', monospace;
+            background: linear-gradient(135deg, var(--deep-black) 0%, var(--dark-blue) 100%);
+            color: var(--text-light);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Navigation */
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            border-bottom: 2px solid var(--neon-cyan);
+            margin-bottom: 30px;
+            background: rgba(26, 31, 58, 0.8);
+            border-radius: 10px;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--neon-cyan);
+            text-shadow: 0 0 10px var(--neon-cyan);
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 15px;
+        }
+
+        button {
+            padding: 10px 20px;
+            background: linear-gradient(135deg, var(--neon-pink), var(--neon-purple));
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            font-family: 'Space Mono', monospace;
+            text-transform: uppercase;
+            transition: all 0.3s;
+            box-shadow: 0 0 15px rgba(255, 0, 110, 0.5);
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 25px rgba(255, 0, 110, 0.8);
+        }
+
+        /* Auth Modal */
+        .auth-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(10, 14, 39, 0.95);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .auth-modal.active {
+            display: flex;
+        }
+
+        .auth-form {
+            background: var(--dark-blue);
+            padding: 40px;
+            border-radius: 15px;
+            border: 2px solid var(--neon-cyan);
+            width: 100%;
+            max-width: 400px;
+            box-shadow: 0 0 30px rgba(0, 245, 255, 0.3);
+        }
+
+        .auth-form h2 {
+            color: var(--neon-cyan);
+            margin-bottom: 30px;
+            text-shadow: 0 0 10px var(--neon-cyan);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--neon-pink);
+            font-weight: bold;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            background: rgba(255, 0, 110, 0.1);
+            border: 2px solid var(--neon-pink);
+            color: var(--text-light);
+            border-radius: 8px;
+            font-family: 'Space Mono', monospace;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--neon-cyan);
+            box-shadow: 0 0 10px rgba(0, 245, 255, 0.5);
+        }
+
+        .toggle-auth {
+            text-align: center;
+            margin-top: 20px;
+            color: var(--neon-cyan);
+            cursor: pointer;
+        }
+
+        .close-btn {
+            float: right;
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--neon-cyan);
+        }
+
+        /* Hero Section */
+        .hero {
+            text-align: center;
+            padding: 60px 20px;
+            margin-bottom: 60px;
+        }
+
+        .hero h1 {
+            font-size: 48px;
+            color: var(--neon-cyan);
+            text-shadow: 0 0 20px var(--neon-cyan);
+            margin-bottom: 20px;
+        }
+
+        .hero p {
+            font-size: 18px;
+            color: var(--neon-pink);
+            margin-bottom: 30px;
+        }
+
+        .cta-buttons {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        /* Features Grid */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-bottom: 60px;
+        }
+
+        .feature-card {
+            background: rgba(26, 31, 58, 0.8);
+            padding: 30px;
+            border-radius: 10px;
+            border: 2px solid var(--neon-cyan);
+            box-shadow: 0 0 20px rgba(0, 245, 255, 0.2);
+            transition: all 0.3s;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 0 30px rgba(0, 245, 255, 0.4);
+        }
+
+        .feature-card h3 {
+            color: var(--neon-pink);
+            margin-bottom: 15px;
+            font-size: 20px;
+        }
+
+        .feature-card p {
+            color: var(--text-light);
+            line-height: 1.6;
+        }
+
+        /* Pricing */
+        .pricing-section {
+            margin-bottom: 60px;
+        }
+
+        .pricing-section h2 {
+            text-align: center;
+            color: var(--neon-cyan);
+            font-size: 36px;
+            margin-bottom: 40px;
+            text-shadow: 0 0 10px var(--neon-cyan);
+        }
+
+        .pricing-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+        }
+
+        .pricing-card {
+            background: rgba(26, 31, 58, 0.8);
+            padding: 30px;
+            border-radius: 10px;
+            border: 2px solid var(--neon-pink);
+            text-align: center;
+        }
+
+        .pricing-card h3 {
+            color: var(--neon-cyan);
+            margin-bottom: 15px;
+            font-size: 24px;
+        }
+
+        .price {
+            font-size: 36px;
+            color: var(--neon-green);
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+
+        .price-features {
+            text-align: left;
+            margin-bottom: 20px;
+            color: var(--text-light);
+        }
+
+        .price-features li {
+            list-style: none;
+            padding: 8px 0;
+            color: var(--neon-cyan);
+        }
+
+        /* Error */
+        .error {
+            background: rgba(255, 107, 53, 0.2);
+            border: 2px solid var(--neon-orange);
+            color: var(--neon-orange);
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 32px;
+            }
+
+            .cta-buttons {
+                flex-direction: column;
+            }
+
+            button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav>
+        <div class="logo">⚡ AuraPulse</div>
+        <div class="nav-buttons">
+            <button id="loginBtn" onclick="showAuthForm('login')">Login</button>
+            <button id="signupBtn" onclick="showAuthForm('signup')">Sign Up</button>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- Auth Modal -->
+        <div id="authModal" class="auth-modal">
+            <div class="auth-form">
+                <span class="close-btn" onclick="closeAuthForm()">&times;</span>
+                <h2 id="authTitle">Login</h2>
+                <div id="authError" class="error"></div>
+                <form id="authForm" onsubmit="handleAuth(event)">
+                    <div class="form-group">
+                        <label for="username">Username</label>
+                        <input type="text" id="username" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="email">Email</label>
+                        <input type="email" id="email" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="password">Password</label>
+                        <input type="password" id="password" required>
+                    </div>
+                    <button type="submit" id="authSubmitBtn" style="width: 100%;">Login</button>
+                </form>
+                <div class="toggle-auth" onclick="toggleAuthMode()">
+                    Don't have an account? <span id="toggleText">Sign up</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Hero Section -->
+        <div class="hero">
+            <h1>⚡ AuraPulse</h1>
+            <p>Real-Time Meme Coin Alert Platform</p>
+            <p>Detect coins before they skyrocket. Get alerts on volume and liquidity spikes.</p>
+            <div class="cta-buttons">
+                <button onclick="showAuthForm('signup')">Get Started Free</button>
+                <button onclick="showAuthForm('login')" style="background: transparent; border: 2px solid var(--neon-cyan);">Login</button>
+            </div>
+        </div>
+
+        <!-- Features -->
+        <div class="features-grid">
+            <div class="feature-card">
+                <h3>🚀 Early Detection</h3>
+                <p>Detect new meme coins before they skyrocket. Get alerts on coins with high spike potential.</p>
+            </div>
+            <div class="feature-card">
+                <h3>📊 Real-Time Data</h3>
+                <p>Live price tracking, volume analysis, and liquidity monitoring. Updated every 5 seconds.</p>
+            </div>
+            <div class="feature-card">
+                <h3>🔔 Smart Alerts</h3>
+                <p>Create custom alerts for volume spikes, liquidity changes, and price movements.</p>
+            </div>
+            <div class="feature-card">
+                <h3>⭐ Watchlist</h3>
+                <p>Save your favorite coins and track them in real-time with detailed analytics.</p>
+            </div>
+            <div class="feature-card">
+                <h3>💰 Risk Analysis</h3>
+                <p>Spike score (0-100) shows the potential for each coin to skyrocket.</p>
+            </div>
+            <div class="feature-card">
+                <h3>🔐 Secure</h3>
+                <p>Your data is encrypted and secure. JWT authentication protects your account.</p>
+            </div>
+        </div>
+
+        <!-- Pricing -->
+        <div class="pricing-section">
+            <h2>💎 Pricing Plans</h2>
+            <div class="pricing-grid">
+                <div class="pricing-card">
+                    <h3>Free</h3>
+                    <div class="price">$0</div>
+                    <ul class="price-features">
+                        <li>✓ 5 Alerts</li>
+                        <li>✓ Real-time Data</li>
+                        <li>✓ Watchlist</li>
+                        <li>✓ Basic Analytics</li>
+                    </ul>
+                    <button onclick="showAuthForm('signup')">Get Started</button>
+                </div>
+                <div class="pricing-card">
+                    <h3>Standard</h3>
+                    <div class="price">$49</div>
+                    <ul class="price-features">
+                        <li>✓ 50 Alerts</li>
+                        <li>✓ Real-time Data</li>
+                        <li>✓ Unlimited Watchlist</li>
+                        <li>✓ Advanced Analytics</li>
+                        <li>✓ Email Alerts</li>
+                    </ul>
+                    <button onclick="showAuthForm('signup')">Upgrade</button>
+                </div>
+                <div class="pricing-card">
+                    <h3>Premium</h3>
+                    <div class="price">$199</div>
+                    <ul class="price-features">
+                        <li>✓ Unlimited Alerts</li>
+                        <li>✓ Real-time Data</li>
+                        <li>✓ Unlimited Watchlist</li>
+                        <li>✓ Advanced Analytics</li>
+                        <li>✓ Email + Telegram</li>
+                        <li>✓ API Access</li>
+                    </ul>
+                    <button onclick="showAuthForm('signup')">Upgrade</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:3000/api';
+        let authMode = 'login';
+
+        // Check if already logged in
+        const token = localStorage.getItem('token');
+        if (token) {
+            window.location.href = 'dashboard-updated.html';
+        }
+
+        function showAuthForm(mode) {
+            authMode = mode;
+            document.getElementById('authModal').classList.add('active');
+            document.getElementById('authTitle').textContent = mode === 'login' ? 'Login' : 'Sign Up';
+            document.getElementById('authSubmitBtn').textContent = mode === 'login' ? 'Login' : 'Sign Up';
+            document.getElementById('toggleText').textContent = mode === 'login' ? 'Sign up' : 'Login';
+        }
+
+        function closeAuthForm() {
+            document.getElementById('authModal').classList.remove('active');
+        }
+
+        function toggleAuthMode() {
+            authMode = authMode === 'login' ? 'signup' : 'login';
+            showAuthForm(authMode);
+        }
+
+        async function handleAuth(event) {
+            event.preventDefault();
+            const username = document.getElementById('username').value;
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const errorDiv = document.getElementById('authError');
+
+            try {
+                const endpoint = authMode === 'login' ? '/auth/login' : '/auth/signup';
+                const response = await fetch(`${API_URL}${endpoint}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, email, password })
+                });
+
+                const data = await response.json();
+                if (data.token) {
+                    localStorage.setItem('token', data.token);
+                    window.location.href = 'dashboard-updated.html';
+                } else {
+                    errorDiv.textContent = data.error || 'Authentication failed';
+                    errorDiv.style.display = 'block';
+                }
+            } catch (error) {
+                errorDiv.textContent = 'Error: ' + error.message;
+                errorDiv.style.display = 'block';
+            }
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('authModal');
+            if (event.target === modal) {
+                closeAuthForm();
+            }
+        }
+    </script>
+</body>
+</html>

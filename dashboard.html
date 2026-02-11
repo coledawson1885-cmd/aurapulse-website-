@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AuraPulse Dashboard - Real-Time Meme Coin Tracking</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --neon-pink: #ff006e;
+            --neon-cyan: #00f5ff;
+            --neon-green: #00ff88;
+            --neon-purple: #b537f2;
+            --neon-orange: #ff6b35;
+            --bg-primary: #0a0e27;
+            --bg-secondary: #1a1f3a;
+            --bg-tertiary: #2a2f4a;
+            --text-primary: #e0e0e0;
+            --text-secondary: #a0a0a0;
+        }
+
+        html, body {
+            font-family: 'Space Mono', monospace;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            height: 100%;
+            letter-spacing: 0.02em;
+        }
+
+        h1, h2, h3 {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+
+        /* Layout */
+        .dashboard {
+            display: grid;
+            grid-template-columns: 250px 1fr;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            background: linear-gradient(180deg, var(--bg-secondary), var(--bg-tertiary));
+            border-right: 2px solid var(--neon-cyan);
+            padding: 2rem 1rem;
+            overflow-y: auto;
+            box-shadow: 0 0 20px rgba(0, 245, 255, 0.1);
+        }
+
+        .sidebar-logo {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: var(--neon-cyan);
+            text-shadow: 0 0 10px var(--neon-cyan);
+            margin-bottom: 2rem;
+            text-align: center;
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        .sidebar-logo span {
+            color: var(--neon-pink);
+        }
+
+        .sidebar-menu {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .sidebar-menu li {
+            padding: 0.75rem 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-left: 3px solid transparent;
+        }
+
+        .sidebar-menu li:hover {
+            background: rgba(0, 245, 255, 0.1);
+            border-left-color: var(--neon-cyan);
+            color: var(--neon-cyan);
+        }
+
+        .sidebar-menu li.active {
+            background: rgba(0, 245, 255, 0.2);
+            border-left-color: var(--neon-cyan);
+            color: var(--neon-cyan);
+        }
+
+        /* Main Content */
+        .main-content {
+            padding: 2rem;
+            overflow-y: auto;
+            background: linear-gradient(135deg, var(--bg-primary), var(--bg-secondary));
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid var(--neon-cyan);
+        }
+
+        .header h1 {
+            color: var(--neon-cyan);
+            text-shadow: 0 0 10px var(--neon-cyan);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--neon-cyan), var(--neon-green));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: var(--bg-primary);
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: rgba(26, 31, 58, 0.8);
+            border: 2px solid var(--neon-cyan);
+            border-radius: 8px;
+            padding: 1.5rem;
+            box-shadow: 0 0 20px rgba(0, 245, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            box-shadow: 0 0 30px var(--neon-cyan);
+            transform: translateY(-3px);
+        }
+
+        .stat-label {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: bold;
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--neon-green);
+        }
+
+        .stat-change {
+            font-size: 0.9rem;
+            margin-top: 0.5rem;
+            color: var(--text-secondary);
+        }
+
+        .stat-change.positive {
+            color: var(--neon-green);
+        }
+
+        .stat-change.negative {
+            color: var(--neon-pink);
+        }
+
+        /* Alerts Section */
+        .section {
+            background: rgba(26, 31, 58, 0.6);
+            border: 2px solid var(--neon-cyan);
+            border-radius: 8px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 0 20px rgba(0, 245, 255, 0.1);
+        }
+
+        .section h2 {
+            color: var(--neon-green);
+            margin-bottom: 1.5rem;
+            font-size: 1.5rem;
+        }
+
+        .alert-item {
+            background: rgba(10, 14, 39, 0.6);
+            border-left: 4px solid var(--neon-cyan);
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border-radius: 4px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+
+        .alert-item:hover {
+            background: rgba(10, 14, 39, 0.9);
+            box-shadow: 0 0 15px rgba(0, 245, 255, 0.2);
+        }
+
+        .alert-item.volume {
+            border-left-color: var(--neon-cyan);
+        }
+
+        .alert-item.liquidity {
+            border-left-color: var(--neon-green);
+        }
+
+        .alert-item.price {
+            border-left-color: var(--neon-pink);
+        }
+
+        .alert-item.anomaly {
+            border-left-color: var(--neon-orange);
+        }
+
+        .alert-info {
+            flex: 1;
+        }
+
+        .alert-token {
+            font-weight: bold;
+            color: var(--neon-cyan);
+            font-size: 1.1rem;
+        }
+
+        .alert-type {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .alert-value {
+            font-weight: bold;
+            font-size: 1.2rem;
+            color: var(--neon-green);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .alert-time {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        /* Tokens Table */
+        .tokens-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .tokens-table thead {
+            background: rgba(0, 245, 255, 0.1);
+            border-bottom: 2px solid var(--neon-cyan);
+        }
+
+        .tokens-table th {
+            padding: 1rem;
+            text-align: left;
+            color: var(--neon-cyan);
+            font-weight: bold;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            letter-spacing: 0.05em;
+        }
+
+        .tokens-table td {
+            padding: 1rem;
+            border-bottom: 1px solid rgba(0, 245, 255, 0.1);
+            color: var(--text-primary);
+        }
+
+        .tokens-table tbody tr:hover {
+            background: rgba(0, 245, 255, 0.05);
+        }
+
+        .token-symbol {
+            font-weight: bold;
+            color: var(--neon-cyan);
+        }
+
+        .token-price {
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--neon-green);
+        }
+
+        .price-change.positive {
+            color: var(--neon-green);
+        }
+
+        .price-change.negative {
+            color: var(--neon-pink);
+        }
+
+        .btn-watch {
+            background: transparent;
+            border: 1px solid var(--neon-pink);
+            color: var(--neon-pink);
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Space Mono', monospace;
+            font-size: 0.85rem;
+        }
+
+        .btn-watch:hover {
+            background: var(--neon-pink);
+            color: var(--bg-primary);
+            box-shadow: 0 0 10px var(--neon-pink);
+        }
+
+        .btn-watch.active {
+            background: var(--neon-pink);
+            color: var(--bg-primary);
+        }
+
+        /* Chart Container */
+        .chart-container {
+            position: relative;
+            height: 300px;
+            margin-bottom: 2rem;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-secondary);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--neon-cyan);
+            border-radius: 5px;
+            box-shadow: 0 0 10px var(--neon-cyan);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                display: none;
+            }
+
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .tokens-table {
+                font-size: 0.85rem;
+            }
+
+            .tokens-table th, .tokens-table td {
+                padding: 0.75rem;
+            }
+        }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Space+Mono:wght@400;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="dashboard">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-logo">AURA<span>PULSE</span></div>
+            <ul class="sidebar-menu">
+                <li class="active">📊 Dashboard</li>
+                <li>🔔 Alerts</li>
+                <li>❤️ Watchlist</li>
+                <li>⚙️ Settings</li>
+                <li>💳 Subscription</li>
+                <li>📚 Docs</li>
+                <li>🚪 Logout</li>
+            </ul>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <div class="header">
+                <h1>Dashboard</h1>
+                <div class="user-info">
+                    <span>Welcome, Trader</span>
+                    <div class="user-avatar">T</div>
+                </div>
+            </div>
+
+            <!-- Stats Grid -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-label">Active Alerts</div>
+                    <div class="stat-value">12</div>
+                    <div class="stat-change positive">↑ 3 this hour</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Tracked Tokens</div>
+                    <div class="stat-value">245</div>
+                    <div class="stat-change positive">↑ 18 new today</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Total Liquidity</div>
+                    <div class="stat-value">$2.4M</div>
+                    <div class="stat-change positive">↑ 12.5%</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">24h Volume</div>
+                    <div class="stat-value">$18.7M</div>
+                    <div class="stat-change positive">↑ 45.2%</div>
+                </div>
+            </div>
+
+            <!-- Recent Alerts -->
+            <div class="section">
+                <h2>🚨 Recent Alerts</h2>
+                <div class="alert-item volume">
+                    <div class="alert-info">
+                        <div class="alert-token">MANGO</div>
+                        <div class="alert-type">Volume Spike</div>
+                    </div>
+                    <div class="alert-value">+450%</div>
+                    <div class="alert-time">5 min ago</div>
+                </div>
+                <div class="alert-item liquidity">
+                    <div class="alert-info">
+                        <div class="alert-token">SHIB</div>
+                        <div class="alert-type">Liquidity Increase</div>
+                    </div>
+                    <div class="alert-value">+250%</div>
+                    <div class="alert-time">12 min ago</div>
+                </div>
+                <div class="alert-item price">
+                    <div class="alert-info">
+                        <div class="alert-token">DOGE</div>
+                        <div class="alert-type">Price Spike</div>
+                    </div>
+                    <div class="alert-value">+18.5%</div>
+                    <div class="alert-time">28 min ago</div>
+                </div>
+                <div class="alert-item anomaly">
+                    <div class="alert-info">
+                        <div class="alert-token">PEPE</div>
+                        <div class="alert-type">Anomaly Detected</div>
+                    </div>
+                    <div class="alert-value">Z-Score: 3.2</div>
+                    <div class="alert-time">45 min ago</div>
+                </div>
+            </div>
+
+            <!-- Trending Tokens -->
+            <div class="section">
+                <h2>📈 Trending Tokens</h2>
+                <table class="tokens-table">
+                    <thead>
+                        <tr>
+                            <th>Token</th>
+                            <th>Price</th>
+                            <th>24h Change</th>
+                            <th>Market Cap</th>
+                            <th>Liquidity</th>
+                            <th>Volume 24h</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><span class="token-symbol">MANGO</span></td>
+                            <td class="token-price">$0.0452</td>
+                            <td class="price-change positive">+12.5%</td>
+                            <td>$45.2M</td>
+                            <td>$2.1M</td>
+                            <td>$890K</td>
+                            <td><button class="btn-watch">Watch</button></td>
+                        </tr>
+                        <tr>
+                            <td><span class="token-symbol">SHIB</span></td>
+                            <td class="token-price">$0.00008234</td>
+                            <td class="price-change positive">+8.2%</td>
+                            <td>$3.2B</td>
+                            <td>$45.6M</td>
+                            <td>$1.2B</td>
+                            <td><button class="btn-watch active">Watching</button></td>
+                        </tr>
+                        <tr>
+                            <td><span class="token-symbol">DOGE</span></td>
+                            <td class="token-price">$0.3847</td>
+                            <td class="price-change positive">+5.1%</td>
+                            <td>$56.8B</td>
+                            <td>$128.5M</td>
+                            <td>$2.4B</td>
+                            <td><button class="btn-watch">Watch</button></td>
+                        </tr>
+                        <tr>
+                            <td><span class="token-symbol">PEPE</span></td>
+                            <td class="token-price">$0.00001523</td>
+                            <td class="price-change negative">-3.4%</td>
+                            <td>$6.4B</td>
+                            <td>$89.2M</td>
+                            <td>$456M</td>
+                            <td><button class="btn-watch">Watch</button></td>
+                        </tr>
+                        <tr>
+                            <td><span class="token-symbol">BONK</span></td>
+                            <td class="token-price">$0.00003421</td>
+                            <td class="price-change positive">+22.8%</td>
+                            <td>$3.1B</td>
+                            <td>$34.5M</td>
+                            <td>$234M</td>
+                            <td><button class="btn-watch">Watch</button></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Price Chart -->
+            <div class="section">
+                <h2>📊 Price Movement (24h)</h2>
+                <div class="chart-container">
+                    <canvas id="priceChart"></canvas>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Initialize price chart
+        const ctx = document.getElementById('priceChart').getContext('2d');
+        const priceChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: Array.from({length: 24}, (_, i) => `${i}:00`),
+                datasets: [
+                    {
+                        label: 'MANGO',
+                        data: Array.from({length: 24}, () => Math.random() * 0.01 + 0.04),
+                        borderColor: '#00f5ff',
+                        backgroundColor: 'rgba(0, 245, 255, 0.1)',
+                        borderWidth: 2,
+                        tension: 0.4,
+                        fill: true,
+                    },
+                    {
+                        label: 'SHIB',
+                        data: Array.from({length: 24}, () => Math.random() * 0.00001 + 0.00008),
+                        borderColor: '#00ff88',
+                        backgroundColor: 'rgba(0, 255, 136, 0.1)',
+                        borderWidth: 2,
+                        tension: 0.4,
+                        fill: true,
+                    },
+                    {
+                        label: 'DOGE',
+                        data: Array.from({length: 24}, () => Math.random() * 0.05 + 0.35),
+                        borderColor: '#ff006e',
+                        backgroundColor: 'rgba(255, 0, 110, 0.1)',
+                        borderWidth: 2,
+                        tension: 0.4,
+                        fill: true,
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        labels: {
+                            color: '#e0e0e0',
+                            font: { family: "'Space Mono', monospace" }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        ticks: { color: '#a0a0a0' },
+                        grid: { color: 'rgba(0, 245, 255, 0.1)' }
+                    },
+                    x: {
+                        ticks: { color: '#a0a0a0' },
+                        grid: { color: 'rgba(0, 245, 255, 0.1)' }
+                    }
+                }
+            }
+        });
+
+        // Sidebar menu interaction
+        document.querySelectorAll('.sidebar-menu li').forEach(item => {
+            item.addEventListener('click', function() {
+                document.querySelectorAll('.sidebar-menu li').forEach(i => i.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+
+        // Watch button interaction
+        document.querySelectorAll('.btn-watch').forEach(btn => {
+            btn.addEventListener('click', function() {
+                this.classList.toggle('active');
+                this.textContent = this.classList.contains('active') ? 'Watching' : 'Watch';
+            });
+        });
+
+        // Simulate real-time updates
+        setInterval(() => {
+            const alerts = document.querySelectorAll('.alert-item');
+            if (alerts.length > 0) {
+                const randomAlert = alerts[Math.floor(Math.random() * alerts.length)];
+                randomAlert.style.background = 'rgba(0, 245, 255, 0.2)';
+                setTimeout(() => {
+                    randomAlert.style.background = 'rgba(10, 14, 39, 0.6)';
+                }, 500);
+            }
+        }, 5000);
+    </script>
+</body>
+</html>
